@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>fendermoney - Pengatur Keuangan</title>
+    <meta name="description" content="fendermoney - aplikasi web sederhana untuk mencatat pemasukan dan pengeluaran, ringkasan, dan grafik kategori.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <header class="app-header reveal">
+        <h1>fendermoney</h1>
+        <div class="actions">
+            <button id="exportBtn" class="btn" aria-label="Ekspor data ke file JSON">Ekspor</button>
+            <label for="importFile" class="btn btn-secondary" tabindex="0">Impor</label>
+            <input id="importFile" type="file" accept="application/json" aria-label="Impor file JSON" />
+            <button id="clearAllBtn" class="btn btn-danger" aria-label="Hapus semua data">Hapus Semua</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="summary reveal" aria-labelledby="summary-title">
+            <h2 id="summary-title">Ringkasan</h2>
+            <div class="cards">
+                <div class="card">
+                    <div class="card-title">Saldo</div>
+                    <div class="card-value" id="balanceValue">Rp0</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Pemasukan</div>
+                    <div class="card-value income" id="incomeValue">Rp0</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Pengeluaran</div>
+                    <div class="card-value expense" id="expenseValue">Rp0</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="savings-section reveal" aria-labelledby="savings-title">
+            <h2 id="savings-title">Tabungan</h2>
+            <div class="savings-grid">
+                <div class="savings-card">
+                    <div class="field">
+                        <label for="savingsTarget">Target Tabungan (Rp)</label>
+                        <input id="savingsTarget" type="number" min="0" step="1000" placeholder="0" />
+                    </div>
+                    <div class="form-actions">
+                        <button id="savingsSetBtn" class="btn">Simpan Target</button>
+                        <button id="savingsResetBtn" class="btn btn-secondary">Reset</button>
+                    </div>
+                    <div class="savings-stats">
+                        <span>Terkumpul: <strong id="savingsSavedValue">Rp0</strong></span>
+                        <span>Target: <strong id="savingsTargetValue">Rp0</strong></span>
+                    </div>
+                </div>
+                <div class="savings-card">
+                    <div class="field">
+                        <label for="savingsDepositAmount">Setor Tabungan (Rp)</label>
+                        <input id="savingsDepositAmount" type="number" min="0" step="1000" placeholder="0" />
+                    </div>
+                    <div class="form-actions">
+                        <button id="savingsDepositBtn" class="btn">Tambah Setoran</button>
+                    </div>
+                    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progress tabungan">
+                        <div id="savingsProgressBar" class="progress-bar" style="width:0%"></div>
+                        <div id="savingsProgressText" class="progress-text">0%</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section reveal" aria-labelledby="form-title">
+            <h2 id="form-title">Tambah Transaksi</h2>
+            <form id="transactionForm" novalidate>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="date">Tanggal</label>
+                        <input id="date" name="date" type="date" required />
+                    </div>
+                    <div class="field">
+                        <label for="type">Tipe</label>
+                        <select id="type" name="type" required>
+                            <option value="income">Pemasukan</option>
+                            <option value="expense">Pengeluaran</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="category">Kategori</label>
+                        <input id="category" name="category" type="text" placeholder="Mis. Makan, Gaji" required />
+                    </div>
+                    <div class="field">
+                        <label for="description">Deskripsi</label>
+                        <input id="description" name="description" type="text" placeholder="Catatan (opsional)" />
+                    </div>
+                    <div class="field">
+                        <label for="amount">Jumlah (Rp)</label>
+                        <input id="amount" name="amount" inputmode="decimal" type="number" min="0" step="0.01" placeholder="0" required />
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn">Simpan</button>
+                    <button type="reset" class="btn btn-secondary">Reset</button>
+                </div>
+                <input type="hidden" id="editId" />
+            </form>
+        </section>
+
+        <section class="list-section reveal" aria-labelledby="list-title">
+            <div class="list-header">
+                <h2 id="list-title">Transaksi</h2>
+                <div class="filters">
+                    <input id="search" type="search" placeholder="Cari deskripsi/kategori" aria-label="Cari" />
+                    <select id="filterType" aria-label="Filter tipe">
+                        <option value="all">Semua</option>
+                        <option value="income">Pemasukan</option>
+                        <option value="expense">Pengeluaran</option>
+                    </select>
+                    <select id="sortBy" aria-label="Urutkan">
+                        <option value="date_desc">Tgl Terbaru</option>
+                        <option value="date_asc">Tgl Terlama</option>
+                        <option value="amount_desc">Nominal Tertinggi</option>
+                        <option value="amount_asc">Nominal Terendah</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="table" aria-describedby="list-title">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Tipe</th>
+                            <th>Kategori</th>
+                            <th>Deskripsi</th>
+                            <th class="text-right">Jumlah</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionTbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="chart-section reveal" aria-labelledby="chart-title">
+            <h2 id="chart-title">Pengeluaran per Kategori</h2>
+            <canvas id="categoryChart" width="800" height="300" role="img" aria-label="Grafik batang pengeluaran per kategori"></canvas>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <span>© <span id="year"></span> fendermoney</span>
+    </footer>
+
+    <script src="./app.js"></script>
+</body>
+</html>
+
+
